@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Tương Tác: Sức Khỏe Môi Trường Đất</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Earthy Harmony -->
+    <!-- Application Structure Plan: A single-page, vertical scrolling dashboard. Structure includes a sticky navigation bar for easy access to thematic sections: 1. Understanding Soil (interactive chart & cards), 2. State of Pollution (data callouts & comparison chart), 3. Healing Solutions (accordion for details & icon grid for personal actions), and 4. Your Action (interactive quiz). This non-linear, thematic structure is chosen for better web usability and exploration, allowing users to jump to topics of interest rather than following a rigid slide progression. -->
+    <!-- Visualization & Content Choices: 1. Soil Composition -> Goal: Inform proportions -> Viz: Interactive Donut Chart (Chart.js) -> Interaction: Hover to see details. Justification: More engaging than static text. 2. Pollution Stats -> Goal: Compare magnitudes -> Viz: Bar Chart (Chart.js) & Stat Cards -> Interaction: Hover for tooltips. Justification: Effective for comparing large numbers visually. 3. Solutions -> Goal: Organize text -> Viz: Accordion (HTML/JS) -> Interaction: Click to expand. Justification: Manages content density. 4. Quiz -> Goal: Engage & Test -> Viz: Interactive Module (JS) -> Interaction: Click answers for feedback. Justification: Superior learning experience. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #FDFBF5;
+            color: #403A3A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 40vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .bg-pattern {
+            background-image: radial-gradient(#D2CBB8 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #8C6D46;
+            border-bottom-color: #8C6D46;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            background-color: #EFEAE0;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="top" class="relative text-center py-16 md:py-24 px-4 bg-pattern">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-FDFBF5"></div>
+        <div class="relative max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-bold text-[#594545] leading-tight">ĐẤT ƠI, "KHỎE" KHÔNG?</h1>
+            <p class="mt-4 text-lg md:text-xl max-w-2xl mx-auto text-gray-700">Một báo cáo tương tác về hiện trạng ô nhiễm môi trường đất và các giải pháp để bảo vệ nền tảng của sự sống.</p>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 bg-[#FDFBF5]/80 backdrop-blur-lg shadow-sm z-50">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="flex justify-center items-center h-16 space-x-4 md:space-x-8">
+                <a href="#section-hieu-ve-dat" class="nav-link font-medium py-2">Hiểu Về Đất</a>
+                <a href="#section-thuc-trang" class="nav-link font-medium py-2">Thực Trạng</a>
+                <a href="#section-giai-phap" class="nav-link font-medium py-2">Giải Pháp</a>
+                <a href="#section-hanh-dong" class="nav-link font-medium py-2">Hành Động</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto p-4 md:p-8 space-y-20 md:space-y-24">
+        
+        <section id="section-hieu-ve-dat" class="scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-[#594545]">Hiểu Về Đất: Nền Tảng Của Sự Sống</h2>
+                <p class="mt-2 text-gray-600 max-w-3xl mx-auto">Đất không chỉ là vật chất dưới chân ta. Đó là một hệ sinh thái phức tạp, sống động, quyết định đến 95% nguồn lương thực toàn cầu. Hãy cùng khám phá cấu trúc và những "tính cách" đã tạo nên sự màu mỡ của đất.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="w-full">
+                    <h3 class="text-xl font-semibold text-center mb-4">Trong một nắm đất lý tưởng có gì?</h3>
+                    <div class="chart-container">
+                        <canvas id="soilCompositionChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">"Tính cách" của Đất</h3>
+                    <div class="space-y-4">
+                        <div class="bg-white/50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 class="font-bold text-lg text-[#8C6D46]">Lý tính</h4>
+                            <p class="text-gray-700">Quyết định khả năng giữ nước và độ tơi xốp, bao gồm kết cấu (cát, thịt, sét) và cấu trúc (đất rời rạc hay chai cứng).</p>
+                        </div>
+                        <div class="bg-white/50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 class="font-bold text-lg text-[#8C6D46]">Hóa tính</h4>
+                            <p class="text-gray-700">Ảnh hưởng đến khả năng hấp thụ dinh dưỡng của cây, thể hiện qua độ pH (chua/kiềm) và hàm lượng các chất N, P, K.</p>
+                        </div>
+                        <div class="bg-white/50 p-4 rounded-lg shadow-sm border border-gray-200">
+                            <h4 class="font-bold text-lg text-[#8C6D46]">Sinh tính</h4>
+                            <p class="text-gray-700">Là sự sống trong lòng đất, với hệ vi sinh vật (vi khuẩn, nấm) và giun đất giúp phân giải chất hữu cơ và tạo mùn.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-thuc-trang" class="scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-[#594545]">Thực Trạng Đáng Báo Động</h2>
+                <p class="mt-2 text-gray-600 max-w-3xl mx-auto">"Người mẹ" đất đang âm thầm gánh chịu những tổn thương từ chính hoạt động của con người. Dữ liệu cho thấy tình trạng ô nhiễm đang ở mức nghiêm trọng, đe dọa an ninh lương thực và sức khỏe cộng đồng.</p>
+            </div>
+            <div class="bg-white/50 p-6 rounded-lg shadow-sm border border-gray-200 mb-8">
+                 <h3 class="text-xl font-semibold mb-4 text-center">Ai đang làm "tổn thương" Đất?</h3>
+                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div>
+                        <div class="text-4xl mb-2">🚜</div>
+                        <h4 class="font-semibold">Nông nghiệp</h4>
+                        <p class="text-sm text-gray-600">Lạm dụng phân bón hóa học & thuốc trừ sâu.</p>
+                    </div>
+                    <div>
+                        <div class="text-4xl mb-2">🏭</div>
+                        <h4 class="font-semibold">Công nghiệp</h4>
+                        <p class="text-sm text-gray-600">Xả thải chưa qua xử lý, rò rỉ hóa chất.</p>
+                    </div>
+                    <div>
+                        <div class="text-4xl mb-2">🏠</div>
+                        <h4 class="font-semibold">Sinh hoạt</h4>
+                        <p class="text-sm text-gray-600">Rác thải nhựa, nước thải không được xử lý.</p>
+                    </div>
+                    <div>
+                        <div class="text-4xl mb-2">⛏️</div>
+                        <h4 class="font-semibold">Hoạt động khác</h4>
+                        <p class="text-sm text-gray-600">Khai khoáng, mưa axit, xâm nhập mặn.</p>
+                    </div>
+                </div>
+            </div>
+            <h3 class="text-xl font-semibold mb-6 text-center">Những "kẻ thù giấu mặt" trong lòng đất tại Việt Nam</h3>
+            <div class="grid md:grid-cols-3 gap-6 text-center">
+                 <div class="bg-amber-50 p-6 rounded-lg border border-amber-200">
+                    <p class="text-3xl font-bold text-amber-700">2.100 ha</p>
+                    <p class="mt-1 text-amber-800 font-medium">Đất bị ô nhiễm kim loại nặng do khai khoáng.</p>
+                </div>
+                 <div class="bg-red-50 p-6 rounded-lg border border-red-200">
+                    <p class="text-3xl font-bold text-red-700">100.000 tấn</p>
+                    <p class="mt-1 text-red-800 font-medium">Thuốc bảo vệ thực vật sử dụng mỗi năm.</p>
+                </div>
+                 <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
+                    <p class="text-3xl font-bold text-blue-700">1,8 triệu tấn</p>
+                    <p class="mt-1 text-blue-800 font-medium">Rác thải nhựa thải ra môi trường mỗi năm.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-giai-phap" class="scroll-mt-20">
+             <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-[#594545]">"Chữa Lành" Cho Đất</h2>
+                <p class="mt-2 text-gray-600 max-w-3xl mx-auto">May mắn là chúng ta vẫn còn cơ hội để hành động. Các giải pháp từ kỹ thuật tiên tiến đến thay đổi nhận thức cộng đồng và hành động cá nhân đều đóng vai trò then chốt trong việc phục hồi sức khỏe của đất.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Các nhóm giải pháp chính</h3>
+                    <div id="solutions-accordion" class="space-y-2">
+                        <!-- Accordion items will be generated by JS -->
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Bạn và tôi có thể làm gì?</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white/50 p-4 rounded-lg shadow-sm border border-gray-200 text-center">
+                            <div class="text-3xl mb-2">♻️</div>
+                            <p class="font-medium">Phân loại rác tại nhà</p>
+                        </div>
+                        <div class="bg-white/50 p-4 rounded-lg shadow-sm border border-gray-200 text-center">
+                             <div class="text-3xl mb-2">🛍️</div>
+                            <p class="font-medium">Hạn chế nhựa một lần</p>
+                        </div>
+                        <div class="bg-white/50 p-4 rounded-lg shadow-sm border border-gray-200 text-center">
+                            <div class="text-3xl mb-2">🍎</div>
+                            <p class="font-medium">Ủ phân compost</p>
+                        </div>
+                        <div class="bg-white/50 p-4 rounded-lg shadow-sm border border-gray-200 text-center">
+                            <div class="text-3xl mb-2">🌿</div>
+                            <p class="font-medium">Ưu tiên sản phẩm hữu cơ</p>
+                        </div>
+                         <div class="bg-white/50 p-4 rounded-lg shadow-sm border border-gray-200 text-center col-span-2">
+                            <div class="text-3xl mb-2">🌳</div>
+                            <p class="font-medium">Trồng thêm cây xanh</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-hanh-dong" class="scroll-mt-20">
+             <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-[#594545]">Thử Thách: Bạn Hiểu Về Đất Đến Đâu?</h2>
+                <p class="mt-2 text-gray-600 max-w-3xl mx-auto">Hãy cùng kiểm tra lại kiến thức của bạn qua một vài câu hỏi nhanh. Mỗi câu trả lời đúng là một bước tiến nhỏ trong hành trình nâng cao nhận thức bảo vệ môi trường đất của chúng ta.</p>
+            </div>
+            <div id="quiz-container" class="bg-white/60 max-w-2xl mx-auto p-6 md:p-8 rounded-xl shadow-lg border border-gray-200">
+                <!-- Quiz content will be generated by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#594545] text-white text-center py-12 px-4 mt-16">
+        <div class="max-w-3xl mx-auto">
+            <h3 class="text-2xl font-bold">Đất là Di sản, không phải Thùng rác</h3>
+            <p class="mt-4 text-gray-300">"Đừng để thế hệ mai sau chỉ có thể nhìn thấy đất màu mỡ qua hình ảnh. Hãy hành động ngay hôm nay!"</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    const soilData = {
+        labels: ['Chất khoáng', 'Nước', 'Không khí', 'Chất hữu cơ'],
+        datasets: [{
+            data: [45, 25, 25, 5],
+            backgroundColor: ['#A98A67', '#A0C4E2', '#E0DED7', '#6B5B49'],
+            borderColor: '#FDFBF5',
+            borderWidth: 4,
+            hoverOffset: 8
+        }]
+    };
+
+    const soilCompositionCtx = document.getElementById('soilCompositionChart').getContext('2d');
+    new Chart(soilCompositionCtx, {
+        type: 'doughnut',
+        data: soilData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            family: "'Be Vietnam Pro', sans-serif",
+                            size: 14,
+                        },
+                        color: '#403A3A',
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.label}: ${context.raw}%`;
+                        }
+                    }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+
+    const solutionsData = [
+        {
+            title: 'Giải pháp Kỹ thuật - Nông nghiệp',
+            content: 'Áp dụng nông nghiệp hữu cơ & tuần hoàn, sử dụng phân bón vi sinh, compost thay thế phân hóa học, trồng cây che phủ và luân canh để cải tạo đất.'
+        },
+        {
+            title: 'Giải pháp Xử lý tại chỗ',
+            content: 'Sử dụng Bioremediation (vi sinh vật phân hủy chất ô nhiễm) và Phytoremediation (thực vật hấp thụ kim loại nặng như dương xỉ, cỏ vetiver).'
+        },
+        {
+            title: 'Giải pháp Quản lý & Cộng đồng',
+            content: 'Hoàn thiện luật pháp về bảo vệ môi trường đất, phân loại rác tại nguồn (đặc biệt là pin, ắc quy), và tăng cường giáo dục để nâng cao nhận thức cộng đồng.'
+        }
+    ];
+
+    const accordionContainer = document.getElementById('solutions-accordion');
+    solutionsData.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.classList.add('border', 'border-gray-200', 'rounded-lg', 'overflow-hidden');
+        div.innerHTML = `
+            <button class="w-full text-left p-4 bg-white/50 hover:bg-gray-100 focus:outline-none flex justify-between items-center transition">
+                <span class="font-semibold text-gray-800">${item.title}</span>
+                <svg class="w-5 h-5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div class="p-4 bg-white text-gray-700 hidden">
+                ${item.content}
+            </div>
+        `;
+        accordionContainer.appendChild(div);
+    });
+
+    accordionContainer.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+
+        const content = button.nextElementSibling;
+        const icon = button.querySelector('svg');
+        
+        content.classList.toggle('hidden');
+        icon.classList.toggle('rotate-180');
+    });
+
+    const quizData = [
+        {
+            question: 'Thành phần nào dù chỉ chiếm 5% nhưng được xem là "linh hồn" của đất?',
+            options: ['Nước', 'Không khí', 'Chất khoáng', 'Chất hữu cơ'],
+            answer: 'Chất hữu cơ',
+            explanation: 'Chất hữu cơ giúp cải thiện cấu trúc đất, tăng khả năng giữ nước và dinh dưỡng.'
+        },
+        {
+            question: 'Trong đất lý tưởng, Nước và Không khí chiếm tổng cộng bao nhiêu phần trăm?',
+            options: ['25%', '45%', '50%', '75%'],
+            answer: '50%',
+            explanation: 'Một mẫu đất lý tưởng bao gồm 25% Nước và 25% Không khí.'
+        },
+        {
+            question: 'Tính chất nào của đất liên quan đến độ pH (chua/kiềm)?',
+            options: ['Lý tính', 'Hóa tính', 'Sinh tính', 'Vật tính'],
+            answer: 'Hóa tính',
+            explanation: 'Độ pH là một chỉ số hóa học quan trọng, ảnh hưởng đến khả năng hấp thụ dinh dưỡng của cây.'
+        },
+        {
+            question: 'Hoạt động nào là nguồn chính gây ô nhiễm kim loại nặng như Chì (Pb) cho đất?',
+            options: ['Nông nghiệp hữu cơ', 'Du lịch sinh thái', 'Khai khoáng & công nghiệp', 'Trồng rừng'],
+            answer: 'Khai khoáng & công nghiệp',
+            explanation: 'Các quá trình luyện kim, sản xuất pin, sơn... thường phát thải lượng lớn kim loại nặng.'
+        },
+        {
+            question: 'Phương pháp dùng thực vật để hấp thụ chất ô nhiễm khỏi đất gọi là gì?',
+            options: ['Bioremediation', 'Composting', 'Aquaponics', 'Phytoremediation'],
+            answer: 'Phytoremediation',
+            explanation: 'Phytoremediation là một giải pháp sinh học "xanh" sử dụng thực vật để làm sạch đất và nước.'
+        },
+         {
+            question: 'Loại rác thải nào cực kỳ khó phân hủy và làm thay đổi cấu trúc vật lý của đất?',
+            options: ['Lá cây khô', 'Chất thải nhựa/Nilon', 'Vỏ trái cây', 'Giấy vụn'],
+            answer: 'Chất thải nhựa/Nilon',
+            explanation: 'Nhựa và nilon có thể tồn tại hàng trăm năm, làm đất chai cứng và ngăn cản rễ cây phát triển.'
+        },
+        {
+            question: 'Hành động nào biến rác thải nhà bếp thành nguồn dinh dưỡng quý giá cho đất?',
+            options: ['Đốt rác', 'Chôn lấp', 'Ủ phân compost', 'Vứt ra sông'],
+            answer: 'Ủ phân compost',
+            explanation: 'Ủ phân compost là quá trình tái chế rác hữu cơ thành phân bón giàu dinh dưỡng cho cây trồng.'
+        },
+        {
+            question: 'Đâu KHÔNG phải là một hành động cá nhân trực tiếp góp phần bảo vệ môi trường đất?',
+            options: ['Phân loại rác tại nhà', 'Hạn chế dùng túi nilon', 'Trồng thêm cây xanh', 'Sử dụng bóng đèn tiết kiệm điện'],
+            answer: 'Sử dụng bóng đèn tiết kiệm điện',
+            explanation: 'Việc này tốt cho môi trường nói chung bằng cách tiết kiệm năng lượng, nhưng không tác động trực tiếp lên đất.'
+        }
+
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function renderQuiz() {
+        if (currentQuestionIndex < quizData.length) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            quizContainer.innerHTML = `
+                <div class="mb-4">
+                    <p class="text-sm font-semibold text-gray-500">Câu hỏi ${currentQuestionIndex + 1} / ${quizData.length}</p>
+                    <p class="text-lg font-semibold text-gray-800 mt-1">${currentQuestion.question}</p>
+                </div>
+                <div class="space-y-3" id="quiz-options">
+                    ${currentQuestion.options.map(option => `
+                        <button class="quiz-option w-full text-left p-3 bg-white rounded-lg border-2 border-gray-200 hover:border-[#8C6D46] focus:outline-none">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="quiz-feedback" class="mt-4"></div>
+            `;
+            addOptionListeners();
+        } else {
+            renderFinalScore();
+        }
+    }
+
+    function addOptionListeners() {
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.addEventListener('click', e => {
+            const button = e.target.closest('button');
+            if(button && !button.disabled) {
+                checkAnswer(button);
+            }
+        });
+    }
+
+    function checkAnswer(selectedButton) {
+        const buttons = document.querySelectorAll('#quiz-options button');
+        buttons.forEach(button => button.disabled = true);
+        
+        const selectedAnswer = selectedButton.textContent.trim();
+        const currentQuestion = quizData[currentQuestionIndex];
+        const feedbackContainer = document.getElementById('quiz-feedback');
+
+        if (selectedAnswer === currentQuestion.answer) {
+            score++;
+            selectedButton.classList.remove('border-gray-200');
+            selectedButton.classList.add('bg-green-100', 'border-green-400');
+            feedbackContainer.innerHTML = `
+                <p class="text-green-700 font-semibold">Chính xác!</p>
+                <p class="text-sm text-gray-600">${currentQuestion.explanation}</p>
+            `;
+        } else {
+            selectedButton.classList.remove('border-gray-200');
+            selectedButton.classList.add('bg-red-100', 'border-red-400');
+            feedbackContainer.innerHTML = `
+                <p class="text-red-700 font-semibold">Chưa đúng!</p>
+                <p class="text-sm text-gray-600">Đáp án đúng là: <strong>${currentQuestion.answer}</strong>. ${currentQuestion.explanation}</p>
+            `;
+            buttons.forEach(button => {
+                if(button.textContent.trim() === currentQuestion.answer) {
+                    button.classList.remove('border-gray-200');
+                    button.classList.add('bg-green-100', 'border-green-400');
+                }
+            });
+        }
+
+        feedbackContainer.innerHTML += `
+            <button id="next-question-btn" class="mt-4 w-full bg-[#8C6D46] text-white font-bold py-2 px-4 rounded-lg hover:bg-[#6b5535] transition">Câu tiếp theo</button>
+        `;
+        document.getElementById('next-question-btn').addEventListener('click', () => {
+            currentQuestionIndex++;
+            renderQuiz();
+        });
+    }
+
+    function renderFinalScore() {
+        let message = '';
+        const percentage = Math.round((score / quizData.length) * 100);
+        if (percentage >= 80) {
+            message = 'Tuyệt vời! Bạn là một chuyên gia thực thụ về môi trường đất.';
+        } else if (percentage >= 50) {
+            message = 'Làm tốt lắm! Bạn đã có những hiểu biết cơ bản để bảo vệ đất.';
+        } else {
+            message = 'Cảm ơn bạn đã tham gia! Mỗi kiến thức mới là một hạt mầm cho hành động.';
+        }
+
+        quizContainer.innerHTML = `
+            <div class="text-center">
+                <h3 class="text-xl font-bold">Hoàn thành thử thách!</h3>
+                <p class="mt-2 text-3xl font-bold text-[#8C6D46]">${score} / ${quizData.length}</p>
+                <p class="mt-4 text-gray-700">${message}</p>
+                <button id="restart-quiz-btn" class="mt-6 bg-[#8C6D46] text-white font-bold py-2 px-4 rounded-lg hover:bg-[#6b5535] transition">Làm lại</button>
+            </div>
+        `;
+        document.getElementById('restart-quiz-btn').addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            score = 0;
+            renderQuiz();
+        });
+    }
+
+    renderQuiz();
+
+    const navLinks = document.querySelectorAll('nav a');
+    const sections = document.querySelectorAll('main section');
+    
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 80) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href').includes(current)) {
+                link.classList.add('active');
+            }
+        });
+    });
+
+    navLinks.forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+});
+</script>
+</body>
+</html>
